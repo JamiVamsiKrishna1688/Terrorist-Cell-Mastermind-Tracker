@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Terrorism Investigation Simulator</title>
+<style>
+:root {
+  --accent-color: #ff7e5f;
+  --bg-dark: #0d1117;
+  --card-bg: rgba(25, 25, 25, 0.95);
+  --text-light: #f5f5f5;
+}
+body {
+  margin:0; font-family:'Segoe UI',sans-serif;
+  background-color:var(--bg-dark); color:var(--text-light);
+}
+.container {
+  max-width:900px; margin:40px auto; padding:20px;
+  background:var(--card-bg); border-radius:12px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.7);
+}
+h1 { text-align:center; color:var(--accent-color); }
+form input, form textarea {
+  width:95%; padding:12px; margin:10px auto;
+  display:block; border-radius:6px; border:1px solid #444;
+  background-color:#111; color:var(--text-light);
+}
+form button {
+  width:50%; padding:12px; margin:20px auto; display:block;
+  border:none; border-radius:6px; background-color:var(--accent-color);
+  color:white; font-size:1rem; cursor:pointer; transition:all 0.3s;
+}
+form button:hover { background-color:#ff5f3e; transform:translateY(-2px); }
+
+.report {
+  margin-top: 40px;
+  padding: 20px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px;
+}
+.report h2 {
+  text-align:center;
+  color: var(--accent-color);
+}
+.report p {
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.code-box {
+  background:#111;
+  padding:10px;
+  border-radius:6px;
+  font-family: monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border:1px solid #333;
+}
+.logout {
+  display:block;
+  text-align:right;
+  margin-bottom:10px;
+}
+.logout a {
+  color:#ff7e5f;
+  text-decoration:none;
+  font-weight:bold;
+}
+.logout a:hover { text-decoration:underline; }
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="logout">
+    <a href="{{ url_for('logout') }}">Logout ⏻</a>
+  </div>
+
+  <h1>💣 ULTIMATE TERRORISM INVESTIGATION SIMULATOR 💣</h1>
+
+  <form method="POST">
+    <label>Enter number of known connections:</label>
+    <input type="number" name="num_connections" required>
+
+    <label>Enter each connection (example: A B):</label>
+    <textarea name="connections" rows="8" placeholder="A B&#10;A C&#10;B D" required></textarea>
+
+    <label>Enter the name of the main suspect near attack site:</label>
+    <input type="text" name="suspect" placeholder="C" required>
+
+    <button type="submit">Analyze 🔥</button>
+  </form>
+
+  {% if report %}
+  <div class="report">
+    <h2>🕵️ Investigation Report</h2>
+    <p><strong>Mastermind:</strong> {{ report.mastermind }}</p>
+    <p><strong>Suspect:</strong> {{ report.suspect }}</p>
+    <p><strong>Accomplices:</strong> {{ report.accomplices }}</p>
+    <p><strong>Related People:</strong> {{ report.related }}</p>
+    <p><strong>Isolated Individuals:</strong> {{ report.isolated }}</p>
+
+    <h3>Detected Terror Cells:</h3>
+    <div class="code-box">{{ report.cells }}</div>
+
+    <h3>Cross Links Between Cells:</h3>
+    <div class="code-box">{{ report.cross_links }}</div>
+
+    <p><em>Report generated at {{ report.time }}</em></p>
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>

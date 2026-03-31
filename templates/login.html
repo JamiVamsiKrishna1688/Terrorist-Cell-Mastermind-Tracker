@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | Ultimate Terrorism Simulator</title>
+<style>
+:root {
+  --accent-color: #ff7e5f;
+  --bg-end: #3b0000;
+  --card-bg: rgba(255,255,255,0.95);
+  --error-color: #ff0000;
+}
+body {
+  font-family: 'Segoe UI', sans-serif;
+  margin:0; height:100vh;
+  display:flex; justify-content:center; align-items:center;
+  overflow:hidden;
+  background-color: var(--bg-end);
+  color:#333;
+}
+#video-background {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  object-fit:cover; z-index:-1; filter:brightness(0.6);
+}
+.login-box {
+  background: var(--card-bg);
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  border: 3px solid var(--accent-color);
+  width: 350px; text-align:center;
+}
+h2 { color: var(--accent-color); margin-bottom: 25px; }
+.input-group { margin: 12px 0; }
+input { width: 90%; padding: 12px; border-radius:6px; border:1px solid #ddd; }
+button {
+  width: 95%; background-color: var(--accent-color); color: white; border:none;
+  padding: 12px; border-radius:6px; margin-top:20px; cursor:pointer;
+}
+.toggle-link { margin-top: 15px; display:block; cursor:pointer; color:var(--accent-color); }
+.error { color: var(--error-color); min-height:20px; margin-top:10px; }
+</style>
+</head>
+<body>
+<video autoplay muted loop id="video-background">
+  <source src="{{ url_for('static', filename='video.mp4') }}" type="video/mp4">
+</video>
+<div class="login-box">
+  <h2 id="form-title">SYSTEM LOGIN</h2>
+  <div class="input-group"><input type="text" id="username" placeholder="Username" /></div>
+  <div class="input-group"><input type="password" id="password" placeholder="Password" /></div>
+  <p class="error" id="error-msg"></p>
+  <button id="submit-btn">LOGIN</button>
+  <p class="toggle-link" id="toggle-form">Don't have an account? Sign up</p>
+</div>
+<script>
+let isLogin = true;
+const toggleForm = document.getElementById('toggle-form');
+const formTitle = document.getElementById('form-title');
+const submitBtn = document.getElementById('submit-btn');
+const errorMsg = document.getElementById('error-msg');
+const usernameInput = document.getElementById('username');
+const passwordInput = document.getElementById('password');
+toggleForm.addEventListener('click', () => {
+  isLogin = !isLogin;
+  formTitle.textContent = isLogin ? 'SYSTEM LOGIN' : 'REQUEST ACCESS';
+  submitBtn.textContent = isLogin ? 'LOGIN' : 'SIGN UP';
+  toggleForm.textContent = isLogin
+    ? "Don't have an account? Sign up"
+    : "Already have an account? Login";
+  errorMsg.textContent = '';
+  usernameInput.value = '';
+  passwordInput.value = '';
+});
+submitBtn.addEventListener('click', async () => {
+  const username = usernameInput.value.trim();
+  const password = passwordInput.value.trim();
+  if (!username || !password) {
+    errorMsg.textContent = 'ACCESS DENIED: Enter both username and password';
+    return;
+  }
+  submitBtn.disabled = true;
+  submitBtn.textContent = isLogin ? 'CONNECTING...' : 'CREATING...';
+  const url = isLogin ? '/login' : '/signup';
+  const res = await fetch(url, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ username, password })
+  });
+  const data = await res.json();
+  if (res.ok) {
+    submitBtn.textContent = 'ACCESS GRANTED';
+    submitBtn.style.backgroundColor = '#4CAF50';
+    setTimeout(()=>{ window.location.href = '/index'; }, 500);
+  } else {
+    submitBtn.disabled = false;
+    submitBtn.textContent = isLogin ? 'LOGIN' : 'SIGN UP';
+    passwordInput.value = '';
+    errorMsg.textContent = data.error || 'UNEXPECTED ERROR';
+  }
+});
+</script>
+</body>
+</html>
